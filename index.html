@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rollcall • Add to Discord</title>
+<style>
+*{box-sizing:border-box}body{background:#101113;color:#f8f6f2;font:16px/1.55 "Segoe UI",sans-serif;margin:0}
+main{width:min(670px,90%);margin:6vh auto}
+header{font-weight:720;font-size:25px;letter-spacing:-1px}
+header b{display:inline-block;background:#ff715d;color:#151516;padding:3px 8px;border-radius:10px;font-size:19px;margin-right:7px}
+section{margin:32px 0;padding:clamp(22px,5vw,42px);background:#1b1b1f;border:1px solid #333438;border-radius:22px}
+h1{font-size:clamp(32px,5vw,45px);letter-spacing:-1.5px;margin:0;line-height:1.15}
+p,li,small{color:#bbbcc5}a,code{color:#ff8874}a{font-weight:600;text-decoration:none}
+button,input{display:block;width:100%;padding:14px;border:1px solid #47474a;border-radius:10px;margin:8px 0;background:#101113;color:white;font:inherit}
+button{background:#ff715d;color:#171414;font-weight:700;border:none;cursor:pointer;margin:19px 0 10px}
+button:hover{background:#ff9284}label{display:block;margin-top:27px;font-weight:600}
+li{margin:11px 0}ol{padding-left:20px}code{font-size:16px}
+</style></head><body><main>
+<header><b>ıǀ▐ǀı</b> Rollcall</header>
+<section>
+<h1>Add Rollcall to Discord</h1>
+<p>Use the public Application ID from your Rollcall app in the <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord Developer Portal ↗</a>. You’ll find it under General Information.</p>
+<form id="invite" autocomplete="off">
+<label for="id">Public Application ID</label>
+<input id="id" inputmode="numeric" maxlength="20" placeholder="Enter the numeric ID" required pattern="[0-9]{17,20}" title="Enter a 17 to 20 digit application ID">
+<small>Use digits only. Never enter a bot token here.</small>
+<button type="submit">Choose a server on Discord ↗</button>
+</form>
+<small>Check the bot’s name before you authorize it. You need Manage Server permission.</small>
+</section>
+<h2>After authorization</h2>
+<ol><li>Keep the Rollcall launcher running on the host PC. Choose <strong>Enable server</strong> in its dashboard.</li>
+<li>Join voice and run <code>/record</code>. This opts you in. Each guest runs <code>/optin</code> or selects <strong>Record my voice</strong> in voice chat.</li>
+<li>Use <code>/tracks</code> to see the panel, <code>/mark</code> for a note, and <code>/optout</code> to mute your track.</li>
+<li>Use <code>/stop</code> to finish. The host can play the separate audio files in Recordings.</li></ol>
+<small>This page builds an invite. Recording runs on the host PC.</small>
+</main>
+<script>
+const field=document.getElementById('id');
+const supplied=location.hash.slice(1);
+if(/^\d{17,20}$/.test(supplied)) field.value=supplied;
+document.getElementById('invite').onsubmit=e=>{
+  e.preventDefault();
+  if(!/^\d{17,20}$/.test(field.value)) return;
+  const params=new URLSearchParams({client_id:field.value,scope:'bot applications.commands',permissions:'1133568',integration_type:'0'});
+  location.assign('https://discord.com/oauth2/authorize?'+params);
+};
+</script></body></html>
