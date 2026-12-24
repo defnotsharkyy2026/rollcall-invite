@@ -1,48 +1,272 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Rollcall • Add to Discord</title>
+<title>Rollcall · Discord recording studio</title>
 <style>
-*{box-sizing:border-box}body{background:#101113;color:#f8f6f2;font:16px/1.55 "Segoe UI",sans-serif;margin:0}
-main{width:min(670px,90%);margin:6vh auto}
-header{font-weight:720;font-size:25px;letter-spacing:-1px}
-header b{display:inline-block;background:#ff715d;color:#151516;padding:3px 8px;border-radius:10px;font-size:19px;margin-right:7px}
-section{margin:32px 0;padding:clamp(22px,5vw,42px);background:#1b1b1f;border:1px solid #333438;border-radius:22px}
-h1{font-size:clamp(32px,5vw,45px);letter-spacing:-1.5px;margin:0;line-height:1.15}
-p,li,small{color:#bbbcc5}a,code{color:#ff8874}a{font-weight:600;text-decoration:none}
-button,input{display:block;width:100%;padding:14px;border:1px solid #47474a;border-radius:10px;margin:8px 0;background:#101113;color:white;font:inherit}
-button{background:#ff715d;color:#171414;font-weight:700;border:none;cursor:pointer;margin:19px 0 10px}
-button:hover{background:#ff9284}label{display:block;margin-top:27px;font-weight:600}
-li{margin:11px 0}ol{padding-left:20px}code{font-size:16px}
-</style></head><body><main>
-<header><b>ıǀ▐ǀı</b> Rollcall</header>
-<section>
-<h1>Add Rollcall to Discord</h1>
-<p>Use the public Application ID from your Rollcall app in the <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord Developer Portal ↗</a>. You’ll find it under General Information.</p>
-<form id="invite" autocomplete="off">
-<label for="id">Public Application ID</label>
-<input id="id" inputmode="numeric" maxlength="20" placeholder="Enter the numeric ID" required pattern="[0-9]{17,20}" title="Enter a 17 to 20 digit application ID">
-<small>Use digits only. Never enter a bot token here.</small>
-<button type="submit">Choose a server on Discord ↗</button>
-</form>
-<small>Check the bot’s name before you authorize it. You need Manage Server permission.</small>
+*{box-sizing:border-box}
+:root{--ink:#172f2e;--paper:#faf9f4;--muted:#536860;--rule:#d4ded5;--accent:#ff815d;--green:#174e43}
+body{margin:0;font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+main,header,footer{width:min(1110px,91%);margin:auto}
+header,nav,.actions,footer,.row,.transport,.label{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:27px 0;border-bottom:1px solid var(--rule)}
+.brand{font-size:25px;font-weight:760;letter-spacing:-1.3px;display:flex;gap:9px;align-items:center}
+.logo{background:var(--green);color:#fff;padding:4px 7px;border-radius:10px;letter-spacing:1.5px;font-size:18px}
+a{color:inherit;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+nav{font-size:14px;color:var(--muted)}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:650;line-height:1.08;letter-spacing:-.045em}
+h1{font-size:clamp(42px,5.5vw,75px);max-width:9em}
+h2{font-size:clamp(32px,3.6vw,45px)}h3{font-size:19px;letter-spacing:-.025em}
+p{color:var(--muted)}.hero p{font-size:18px;margin:20px 0 26px;max-width:480px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:72px 0}
+button,.btn{font:600 15px/1.3 inherit;font-size:15px;font-weight:650;font-family:inherit;cursor:pointer;border-radius:10px;padding:13px 19px;background:var(--green);color:white;border:0;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.12);text-decoration:none}button:disabled{opacity:.45;cursor:default}
+.secondary{background:transparent;color:var(--green);border:1px solid #a5b8af}
+.preview{border-radius:22px;padding:30px 26px;color:#f3f8f2;background:linear-gradient(135deg,#1b473f,#122e2c);box-shadow:0 18px 40px #1831281c}
+.preview .row{padding-bottom:22px;border-bottom:1px solid #ffffff30}
+.live{font-size:14px;display:flex;align-items:center;gap:8px}
+.live:before{content:"";width:9px;height:9px;background:var(--accent);border-radius:50%}
+time,.mono,code{font:600 14px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}
+.preview time{font-size:23px;letter-spacing:-.5px}
+.demo{position:relative;margin:23px 0 12px;display:grid;gap:19px}
+.demo>div{display:grid;grid-template-columns:63px 1fr;align-items:center;font-size:14px}
+.demo .lane{background:#ffffff0d;border-color:#ffffff1c}
+.demo .lane span{height:100%;top:0;opacity:1;border-radius:6px;background:repeating-linear-gradient(90deg,#0000 0 2px,#163f3966 2px 3px),var(--color)}
+.demo .lane span:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(91deg,#0000 0 6px,#102c2a99 6px 9px);clip-path:polygon(0 40%,6% 15%,12% 35%,22% 5%,28% 36%,42% 14%,48% 40%,60% 16%,72% 32%,80% 10%,94% 40%,100% 26%,100% 75%,80% 85%,68% 64%,60% 88%,47% 62%,40% 88%,28% 64%,20% 93%,10% 62%,5% 85%,0 60%)}
+.demo:after{content:"";position:absolute;top:-10px;bottom:-10px;left:calc(63px + (100% - 63px)*.69);width:2px;background:white;box-shadow:0 0 8px #fff5}
+.scale{display:flex;justify-content:space-between;margin:20px 0 0 63px;font:12px Consolas,monospace;color:#b7d3c8}
+.preview p{color:#c6dcd2;font-size:14px;margin:22px 0 0}
+section{scroll-margin-top:24px}
+#setup{padding:46px 0;border-top:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px}
+.steps p{margin-top:10px}code{background:#e1ebe2;color:var(--green);padding:3px 6px;border-radius:5px}
+#listen{border:1px solid var(--rule);background:white;padding:clamp(20px,4vw,42px);border-radius:22px}
+#listen p{margin-top:12px}
+#drop{display:grid;justify-items:center;gap:14px;padding:36px 15px;margin:24px 0 0;border-radius:15px;border:1px dashed #8fa99b;background:#f1f6ef;text-align:center}
+#drop.drag{background:#d7eee2}
+#files{position:absolute;width:1px;height:1px;opacity:0}
+#files:focus-visible+.btn{outline:3px solid var(--accent)}
+small{font-size:14px;color:var(--muted)}
+#message{color:#9d3e2f}
+#player{margin:24px 0 0}
+.transport{gap:12px;margin:18px 0}
+#seek{flex:1;min-width:130px;accent-color:var(--green)}
+#title,.label{overflow-wrap:anywhere}
+.track{padding:17px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(130px,1fr) 3fr;gap:18px;align-items:center}
+.label{gap:8px}.label b{flex:1;min-width:80px}.label button{padding:5px 10px;font-size:13px}.muted{opacity:.45}
+.lane{position:relative;height:33px;border:1px solid var(--rule);border-radius:7px;background:#f1f4ef;overflow:hidden}
+.lane span{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--color);min-width:2px}
+.lane i{position:absolute;top:0;bottom:0;width:2px;background:#172f2e}
+.track .mono{font-size:12px;margin-top:5px;color:var(--muted)}
+#notes button{font-size:13px;padding:8px 12px;margin:8px 7px 0 0}
+#guide{padding:38px 0}details{border-bottom:1px solid var(--rule);padding:16px 0}summary{font-weight:650;cursor:pointer}
+details p{margin:12px 0;max-width:850px}
+footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:790px){.hero,.steps,.track{grid-template-columns:1fr}.hero{padding:38px 0;gap:32px}.steps{gap:24px}header{gap:12px}nav{gap:15px}.preview{padding:20px}.track{gap:8px}.transport{gap:8px}#seek{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo">ıǀ▐ǀı</span>Rollcall</div><nav><a href="#setup">Setup</a><a href="#listen">Listen</a><a href="#guide">Help</a></nav></header>
+<main>
+<section class="hero">
+<div><h1>One call.<br>Separate tracks.</h1>
+<p>Record a Discord conversation, then listen to everyone on one timeline. Late arrivals play exactly where their audio begins.</p>
+<div class="actions">
+<a class="btn" id="invite" href="https://discord.com/oauth2/authorize?client_id=1585552168784502797&amp;scope=bot%20applications.commands&amp;permissions=1133568&amp;integration_type=0">Add to Discord ↗</a>
+<a href="#listen" class="btn secondary">Open a recording</a>
+</div></div>
+<div class="preview" aria-label="Example of a three-person recording">
+<div class="row"><span class="live">Recording in Studio</span><time>00:02:45</time></div>
+<div class="demo">
+<div>Alex<div class="lane"><span style="--color:#91d2b1;width:69%"></span></div></div>
+<div>Sam<div class="lane"><span style="--color:#ff956f;left:25%;width:44%"></span></div></div>
+<div>Jules<div class="lane"><span style="--color:#edce91;left:42%;width:14%"></span></div></div>
+</div>
+<div class="scale"><span>00:00</span><span>02:00</span><span>04:00</span></div>
+<p>Sam joined at 01:00. Jules left at 02:14. Each track keeps its place in the call.</p>
+</div>
 </section>
-<h2>After authorization</h2>
-<ol><li>Keep the Rollcall launcher running on the host PC. Choose <strong>Enable server</strong> in its dashboard.</li>
-<li>Join voice and run <code>/record</code>. This opts you in. Each guest runs <code>/optin</code> or selects <strong>Record my voice</strong> in voice chat.</li>
-<li>Use <code>/tracks</code> to see the panel, <code>/mark</code> for a note, and <code>/optout</code> to mute your track.</li>
-<li>Use <code>/stop</code> to finish. The host can play the separate audio files in Recordings.</li></ol>
-<small>This page builds an invite. Recording runs on the host PC.</small>
+<section id="setup"><h2>Start in three steps</h2>
+<div class="steps">
+<article><h3>1. Invite Rollcall</h3><p>Choose <b>Add to Discord</b>, select a server you manage, then authorize. For a new server, the bot owner must enable it once. Ghits and shiggles is already enabled.</p></article>
+<article><h3>2. Start the call</h3><p>Join a voice channel, tell everyone about the recording and run <code>/record</code> with <b>notice</b> set to True. Everyone joins automatically, including late arrivals.</p></article>
+<article><h3>3. Download the ZIP</h3><p>Use <code>/stop</code> and review the speakers. Leave anyone out, then choose <b>Download ZIP</b>. For large sessions, collect the numbered files from your DMs.</p></article>
+</div></section>
+<section id="listen">
+<h2>Listen together</h2>
+<p>Open a Rollcall ZIP or select all its numbered parts at once. Your audio stays in this browser.</p>
+<div id="drop"><label><input id="files" type="file" multiple><span class="btn">Choose recording</span></label>
+<small>Or drop your files here</small></div>
+<p id="message" role="status"></p>
+<div id="player" hidden>
+<div class="row"><h3 id="title"></h3><button id="save" class="secondary" hidden>Save combined ZIP</button></div>
+<div class="transport"><button id="play">Play all</button><button class="secondary" id="reset">Restart</button>
+<input type="range" id="seek" min="0" step="0.01" value="0" aria-label="Time in recording"><time id="clock"></time></div>
+<div id="tracks"></div><div id="notes"></div>
+</div>
+</section>
+<section id="guide">
+<details><summary>How can I manage a recording?</summary>
+<p>The host can pause, resume, add markers and stop using the voice chat panel. Choose Manage speakers or use <code>/exclude</code> to remove a track. Anyone can use <code>/optout</code> to stop their own capture. Use <code>/tracks</code> to see the panel again.</p>
+<p>Only the host can export. Use <code>/export</code> to retry an unfinished download. Save your files before dismissing a private Discord reply.</p></details>
+<details><summary>How do I edit the tracks?</summary>
+<p>Extract the ZIP. Import every Ogg Opus file in Audio at the start of the project. The silence before each speaker is already included. Timeline.csv lists join and leave times. Pauses are removed from the shared clock.</p></details>
+<details><summary>Can I set up my own copy?</summary>
+<p>Rollcall needs a running host. For your own copy, create an application in the <a href="https://discord.com/developers/applications">Discord Developer Portal</a>, then generate its token under Bot. Open Start Rollcall.cmd in the Windows package, paste the token into the local dashboard and connect. Use Add to Discord, then Enable server. Keep the host PC online.</p>
+<p>For the existing Rollcall bot, use the invite above. The host computer must be online while you record.</p></details>
+</section>
 </main>
+<footer><b>Rollcall</b><a href="#setup">Setup guide ↑</a></footer>
 <script>
-const field=document.getElementById('id');
-const supplied=location.hash.slice(1);
-if(/^\d{17,20}$/.test(supplied)) field.value=supplied;
-document.getElementById('invite').onsubmit=e=>{
-  e.preventDefault();
-  if(!/^\d{17,20}$/.test(field.value)) return;
-  const params=new URLSearchParams({client_id:field.value,scope:'bot applications.commands',permissions:'1133568',integration_type:'0'});
-  location.assign('https://discord.com/oauth2/authorize?'+params);
+
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
+const time=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':');
+const error=text=>{$('message').textContent=text;};
+let audio=[],total=0,position=0,playing=false,started=0,frame,zipUrl,version=0;
+function merge(files){
+  if(files.length===1&&/\.zip$/i.test(files[0].name)) return files[0];
+  const parts=files.map(file=>({file,match:file.name.match(/^(.+\.zip)\.part(\d+)(\.final)?$/i)}));
+  if(!parts.length||parts.some(p=>!p.match)) throw Error('Choose the original Rollcall ZIP or all numbered parts.');
+  parts.sort((a,b)=>Number(a.match[2])-Number(b.match[2]));
+  if(parts.some((p,i)=>p.match[1]!==parts[0].match[1]||Number(p.match[2])!==i+1||Boolean(p.match[3])!==(i===parts.length-1)))
+    throw Error('Some parts are missing or belong to a different export. Select parts 1 through Final together.');
+  return new Blob(parts.map(p=>p.file),{type:'application/zip'});
+}
+// Rollcall stores its manifest first and writes uncompressed Ogg entries.
+// Use slices so even a multi-day session can be read without loading it all.
+async function entry(zip,offset){
+  const view=new DataView(await zip.slice(offset,offset+30).arrayBuffer());
+  if(view.byteLength!==30||view.getUint32(0,true)!==0x04034b50||view.getUint16(8,true)!==0) throw Error('Open the original Rollcall ZIP without recompressing it.');
+  const len=view.getUint16(26,true);
+  const name=await zip.slice(offset+30,offset+30+len).text();
+  return {name,size:view.getUint32(18,true),start:offset+30+len+view.getUint16(28,true),descriptor:!!(view.getUint16(6,true)&8)};
+}
+async function read(zip){
+  const first=await entry(zip,0);
+  if(first.name!=='Rollcall.json'||first.size>16000000) throw Error('Choose a Rollcall ZIP containing its original timeline.');
+  const info=JSON.parse(await zip.slice(first.start,first.start+first.size).text());
+  if(info.format!=='Rollcall 2'||!Array.isArray(info.tracks)||!Number.isFinite(info.ms)||info.ms<=0) throw Error('Unsupported recording.');
+  let offset=first.start+first.size;
+  for(const name of ['Read me.txt','Timeline.csv']){
+    const e=await entry(zip,offset);
+    if(e.name!==name||e.descriptor) throw Error('The ZIP is missing its timeline.');
+    offset=e.start+e.size;
+  }
+  const items=[];
+  for(const t of info.tracks){
+    const e=await entry(zip,offset);
+    if(e.name!==t.file||!Number.isSafeInteger(t.size)||t.size<1||e.start+t.size>zip.size) throw Error('This recording is incomplete. Check the downloaded parts.');
+    const blob=zip.slice(e.start,e.start+t.size,'audio/ogg');
+    if(await blob.slice(0,4).text()!=='OggS') throw Error('An audio file is damaged.');
+    items.push({track:t,blob});
+    offset=e.start+t.size+(e.descriptor?(offset>=4294967295||t.size>=4294967295?24:16):0);
+  }
+  if(!items.length||offset>=zip.size) throw Error('This ZIP has no complete audio tracks.');
+  return {info,items};
+}
+function draw(){
+  $('clock').textContent=time(position)+' / '+time(total);
+  $('seek').value=position;
+  for(const a of audio) a.cursor.style.left=100*position/total+'%';
+}
+function pause(){
+  playing=false;cancelAnimationFrame(frame);
+  for(const a of audio) a.media.pause();
+  $('play').textContent='Play all';
+}
+function seek(value){
+  position=Math.max(0,Math.min(value,total));
+  started=performance.now()-position*1000;
+  for(const a of audio) a.media.currentTime=position;
+  draw();
+}
+function update(){
+  if(!playing)return;
+  position=Math.min(total,(performance.now()-started)/1000);
+  if(position>=total){pause();draw();return;}
+  for(const {media} of audio){
+    if(!media.seeking&&media.readyState>=2&&Math.abs(media.currentTime-position)>.12) media.currentTime=position;
+  }
+  draw();frame=requestAnimationFrame(update);
+}
+$('play').onclick=async()=>{
+  if(playing){pause();return;}
+  if(position>=total)seek(0);
+  const current=version;
+  playing=true;$('play').textContent='Pause';
+  started=performance.now()-position*1000;
+  try{
+    await Promise.all(audio.map(a=>a.media.play()));
+    if(current===version&&playing) update();
+  }catch{
+    if(current===version&&playing){pause();error('Playback failed. Try a browser with Ogg Opus support, such as Chrome or Firefox.');}
+  }
 };
-</script></body></html>
+$('reset').onclick=()=>seek(0);
+$('seek').oninput=e=>seek(Number(e.target.value));
+function addTrack({track:t,blob}){
+  const media=new Audio(URL.createObjectURL(blob));
+  media.preload='auto';
+  const item=el('div'),label=el('div'),lane=el('div'),cursor=el('i'),mute=el('button','Mute');
+  item.className='track';label.className='label';lane.className='lane';mute.className='secondary';
+  mute.onclick=()=>{
+    media.muted=!media.muted;mute.textContent=media.muted?'Unmute':'Mute';
+    lane.classList.toggle('muted',media.muted);
+  };
+  label.append(el('b',t.name),mute);
+  const dates=el('div');dates.className='mono';
+  const visits=t.visits?.length?t.visits:[{joined:t.firstMs||0,left:total*1000}];
+  for(const v of visits){
+    const segment=el('span');
+    segment.style.left=100*v.joined/(total*1000)+'%';
+    segment.style.width=100*(v.left-v.joined)/(total*1000)+'%';
+    segment.style.setProperty('--color',['#8dceb0','#f4a385','#dfc37d','#9cbbd3'][audio.length%4]);
+    segment.title=time(v.joined/1000)+' – '+time(v.left/1000);
+    lane.append(segment);
+  }
+  dates.textContent=t.visits?.length?visits.map(v=>time(v.joined/1000)+' – '+time(v.left/1000)).join('  ·  '):'Original track';
+  lane.append(cursor);
+  const body=el('div');body.append(lane,dates);item.append(label,body);
+  $('tracks').append(item);audio.push({media,cursor});
+  media.onerror=()=>error('Unable to play '+t.name+'. Check the ZIP and your browser’s Opus support.');
+}
+async function load(files){
+  if(!files.length)return;
+  const current=++version;
+  pause();error('Opening your recording…');
+  try{
+    const zip=merge(files);
+    const {info,items}=await read(zip);
+    if(current!==version)return;
+    for(const a of audio){URL.revokeObjectURL(a.media.src);a.media.removeAttribute('src');a.media.load();}
+    if(zipUrl)URL.revokeObjectURL(zipUrl);
+    audio=[];$('tracks').replaceChildren();$('notes').replaceChildren();
+    $('title').textContent=info.title;
+    $('seek').max=total=info.ms/1000;
+    items.forEach(addTrack);
+    for(const m of info.markers||[]){
+      const b=el('button',m.at+' · '+m.label);b.className='secondary';
+      b.onclick=()=>seek(m.at.split(':').reduce((sum,v)=>sum*60+Number(v),0));
+      $('notes').append(b);
+    }
+    $('save').hidden=files.length===1;
+    if(files.length>1){
+      zipUrl=URL.createObjectURL(zip);
+      $('save').onclick=()=>{const a=el('a');a.href=zipUrl;a.download='Rollcall.zip';a.click();};
+    }
+    $('player').hidden=false;position=0;draw();error('');
+  }catch(e){error(e.message||'Unable to open this recording.');}
+}
+$('files').onchange=e=>{load([...e.target.files]);e.target.value='';};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag');};
+$('drop').ondragleave=()=>$('drop').classList.remove('drag');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');load([...e.dataTransfer.files]);};
+</script>
+</body>
+</html>
