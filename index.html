@@ -66,6 +66,10 @@ small{font-size:14px;color:var(--muted)}
 .track .mono{font-size:12px;margin-top:5px;color:var(--muted)}
 #notes button{font-size:13px;padding:8px 12px;margin:8px 7px 0 0}
 #guide{padding:38px 0}details{border-bottom:1px solid var(--rule);padding:16px 0}summary{font-weight:650;cursor:pointer}
+.shortcut{margin:20px 0;max-width:660px}
+.shortcut label{display:flex;gap:9px;align-items:center;font-weight:600;cursor:pointer}
+.shortcut input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+.shortcut small{display:block;margin:6px 0 0 26px}
 details p{margin:12px 0;max-width:850px}
 footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
 [hidden]{display:none!important}
@@ -120,12 +124,16 @@ footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
 <p>Extract the ZIP. Import every Ogg Opus file in Audio at the start of the project. The silence before each speaker is already included. Timeline.csv lists join and leave times. Pauses are removed from the shared clock.</p></details>
 <details><summary>Use your own computer’s storage</summary>
 <p>One person per server can run an independent recorder on Windows 64-bit. Other speakers only need Discord. This gives you your own storage and control over when the bot is online.</p>
+<div class="shortcut">
+<label><input type="checkbox" id="shortcut"> Create a desktop shortcut (recommended)</label>
+<small>For regular use, we recommend the shortcut so you can restart Rollcall after a reboot. Choose its name during setup. Double-click it to start the bot in the background. If it’s open, you’ll see “Already running.”</small>
+</div>
 <button id="installer">Download Windows setup</button>
 <p id="setupStatus" role="status"></p>
 <p>1. Extract the ZIP and open <b>Install Rollcall.cmd</b>. It downloads Node.js and the required packages.</p>
 <p>2. In the <a href="https://discord.com/developers/applications">Discord Developer Portal</a>, choose New Application. Name it Rollcall. Under Bot, choose Reset Token and copy the token for your new bot.</p>
 <p>3. Paste the token into your private local dashboard and choose Connect bot. Click Add to Discord, authorize your server and select Enable server. Keep this computer online for recordings.</p>
-<p>There is no time limit. Recording space depends on the host computer. For future sessions, open Start Rollcall.cmd.</p></details>
+<p>There is no time limit. Recording space depends on the host computer. After the first setup, use the shortcut or open Start Rollcall.cmd.</p></details>
 </section>
 </main>
 <footer><b>Rollcall</b><a href="#setup">Setup guide ↑</a></footer>
@@ -137,15 +145,16 @@ $('installer').onclick=async()=>{
   const button=$('installer'),status=$('setupStatus');
   button.disabled=true;status.textContent='Preparing your setup ZIP…';
   try{
-    const response=await fetch('./setup.txt');
+    const shortcut=$('shortcut').checked;
+    const response=await fetch(shortcut?'./shortcut-setup.txt':'./setup.txt');
     if(!response.ok)throw Error();
     const data=atob((await response.text()).trim());
     if(!data.startsWith('PK'))throw Error();
     const zip=new Blob([Uint8Array.from(data,c=>c.charCodeAt(0))],{type:'application/zip'});
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(zip);link.download='Rollcall-Setup.zip';link.click();
+    link.href=URL.createObjectURL(zip);link.download=shortcut?'Rollcall-Setup-with-Shortcut.zip':'Rollcall-Setup.zip';link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-    status.textContent='Extract the downloaded ZIP and open Install Rollcall.cmd.';
+    status.textContent='Extract the ZIP and run Install Rollcall.cmd.'+(shortcut?' Enter a shortcut name or press Enter for Rollcall.':'');
   }catch{status.textContent='Setup download unavailable. Please try again shortly.';}
   finally{button.disabled=false;}
 };
