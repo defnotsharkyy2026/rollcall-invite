@@ -92,7 +92,7 @@ footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
 </section>
 <section id="setup"><h2>Start in three steps</h2>
 <div class="steps">
-<article><h3>1. Invite Rollcall</h3><p>Choose <b>Add to Discord</b>, select a server you manage, then authorize. For a new server, the bot owner must enable it once. Ghits and shiggles is already enabled.</p></article>
+<article><h3>1. Invite Rollcall</h3><p>Choose <b>Add to Discord</b>, select a server you manage, then authorize. Run <code>/setup</code> to check access. For a new server, send the ID it shows to the bot owner for approval.</p></article>
 <article><h3>2. Start the call</h3><p>Join a voice channel, tell everyone about the recording and run <code>/record</code> with <b>notice</b> set to True. Everyone joins automatically, including late arrivals.</p></article>
 <article><h3>3. Download the ZIP</h3><p>Use <code>/stop</code> and review the speakers. Leave anyone out, then choose <b>Download ZIP</b>. For large sessions, collect the numbered files from your DMs.</p></article>
 </div></section>
@@ -115,9 +115,14 @@ footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
 <p>Only the host can export. Use <code>/export</code> to retry an unfinished download. Save your files before dismissing a private Discord reply.</p></details>
 <details><summary>How do I edit the tracks?</summary>
 <p>Extract the ZIP. Import every Ogg Opus file in Audio at the start of the project. The silence before each speaker is already included. Timeline.csv lists join and leave times. Pauses are removed from the shared clock.</p></details>
-<details><summary>Can I set up my own copy?</summary>
-<p>Rollcall needs a running host. For your own copy, create an application in the <a href="https://discord.com/developers/applications">Discord Developer Portal</a>, then generate its token under Bot. Open Start Rollcall.cmd in the Windows package, paste the token into the local dashboard and connect. Use Add to Discord, then Enable server. Keep the host PC online.</p>
-<p>For the existing Rollcall bot, use the invite above. The host computer must be online while you record.</p></details>
+<details><summary>Use your own computer’s storage</summary>
+<p>One person per server can run an independent recorder on Windows 64-bit. Other speakers only need Discord. This gives you your own storage and control over when the bot is online.</p>
+<button id="installer">Download Windows setup</button>
+<p id="setupStatus" role="status"></p>
+<p>1. Extract the ZIP and open <b>Install Rollcall.cmd</b>. It downloads Node.js and the required packages.</p>
+<p>2. In the <a href="https://discord.com/developers/applications">Discord Developer Portal</a>, choose New Application. Name it Rollcall. Under Bot, choose Reset Token and copy the token for your new bot.</p>
+<p>3. Paste the token into your private local dashboard and choose Connect bot. Click Add to Discord, authorize your server and select Enable server. Keep this computer online for recordings.</p>
+<p>There is no time limit. Recording space depends on the host computer. For future sessions, open Start Rollcall.cmd.</p></details>
 </section>
 </main>
 <footer><b>Rollcall</b><a href="#setup">Setup guide ↑</a></footer>
@@ -125,6 +130,22 @@ footer{padding:25px 0 44px;font-size:14px;color:var(--muted)}
 
 'use strict';
 const $=id=>document.getElementById(id);
+$('installer').onclick=async()=>{
+  const button=$('installer'),status=$('setupStatus');
+  button.disabled=true;status.textContent='Preparing your setup ZIP…';
+  try{
+    const response=await fetch('./setup.txt');
+    if(!response.ok)throw Error();
+    const data=atob((await response.text()).trim());
+    if(!data.startsWith('PK'))throw Error();
+    const zip=new Blob([Uint8Array.from(data,c=>c.charCodeAt(0))],{type:'application/zip'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(zip);link.download='Rollcall-Setup.zip';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    status.textContent='Extract the downloaded ZIP and open Install Rollcall.cmd.';
+  }catch{status.textContent='Setup download unavailable. Please try again shortly.';}
+  finally{button.disabled=false;}
+};
 const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
 const time=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':');
 const error=text=>{$('message').textContent=text;};
